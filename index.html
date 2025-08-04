@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* Custom styles to supplement Tailwind */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Style for the calculator buttons on active/click state */
+        .calculator-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen">
+
+    <!-- Calculator Body -->
+    <div class="w-full max-w-sm mx-auto bg-white rounded-2xl shadow-2xl p-6 border border-gray-200">
+        
+        <!-- Display Screen -->
+        <div class="bg-gray-800 text-white rounded-lg p-4 mb-6 shadow-inner">
+            <input type="text" id="display" class="w-full bg-transparent text-right text-4xl font-mono border-0 outline-none" readonly placeholder="0">
+        </div>
+
+        <!-- Buttons Grid -->
+        <div class="grid grid-cols-4 gap-4">
+            
+            <!-- Row 1: Clear, Parentheses, Percentage, Divide -->
+            <button onclick="clearDisplay()" class="calculator-btn text-2xl bg-red-500 hover:bg-red-600 text-white font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">C</button>
+            <button onclick="appendToDisplay('(')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">(</button>
+            <button onclick="appendToDisplay(')')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">)</button>
+            <button onclick="appendToDisplay('/')" class="calculator-btn text-2xl bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">÷</button>
+
+            <!-- Row 2: 7, 8, 9, Multiply -->
+            <button onclick="appendToDisplay('7')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">7</button>
+            <button onclick="appendToDisplay('8')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">8</button>
+            <button onclick="appendToDisplay('9')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">9</button>
+            <button onclick="appendToDisplay('*')" class="calculator-btn text-2xl bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">×</button>
+
+            <!-- Row 3: 4, 5, 6, Subtract -->
+            <button onclick="appendToDisplay('4')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">4</button>
+            <button onclick="appendToDisplay('5')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">5</button>
+            <button onclick="appendToDisplay('6')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">6</button>
+            <button onclick="appendToDisplay('-')" class="calculator-btn text-2xl bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">-</button>
+
+            <!-- Row 4: 1, 2, 3, Add -->
+            <button onclick="appendToDisplay('1')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">1</button>
+            <button onclick="appendToDisplay('2')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">2</button>
+            <button onclick="appendToDisplay('3')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">3</button>
+            <button onclick="appendToDisplay('+')" class="calculator-btn text-2xl bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">+</button>
+            
+            <!-- Row 5: 0, Decimal, Equals -->
+            <button onclick="appendToDisplay('0')" class="calculator-btn col-span-2 text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">0</button>
+            <button onclick="appendToDisplay('.')" class="calculator-btn text-2xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">.</button>
+            <button onclick="calculateResult()" class="calculator-btn text-2xl bg-green-500 hover:bg-green-600 text-white font-bold py-4 rounded-lg shadow-lg transition-all duration-200 ease-in-out">=</button>
+        </div>
+    </div>
+
+    <script>
+        // Get the display element from the DOM
+        const display = document.getElementById('display');
+
+        /**
+         * Appends a given value to the calculator's display.
+         * @param {string} value - The character or number to add to the display.
+         */
+        function appendToDisplay(value) {
+            // If the display shows 'Error', clear it before appending new value
+            if (display.value === 'Error') {
+                display.value = '';
+            }
+            display.value += value;
+        }
+
+        /**
+         * Clears the entire display.
+         */
+        function clearDisplay() {
+            display.value = '';
+        }
+
+        /**
+         * Calculates the result of the expression in the display.
+         * Uses the eval() function for simplicity.
+         * Includes error handling for invalid expressions.
+         */
+        function calculateResult() {
+            try {
+                // The eval() function evaluates JavaScript code represented as a string.
+                // It's a simple way to compute the result but can be a security risk if used with untrusted input.
+                // For this calculator, inputs are controlled by our buttons, so the risk is minimal.
+                const result = eval(display.value.replace('÷', '/').replace('×', '*'));
+                
+                // Check for invalid results like Infinity or NaN
+                if (!isFinite(result)) {
+                    display.value = 'Error';
+                } else {
+                    // Round to a reasonable number of decimal places to avoid floating point issues
+                    display.value = parseFloat(result.toPrecision(12));
+                }
+            } catch (error) {
+                // If eval() throws an error (e.g., for "5++2"), display 'Error'.
+                display.value = 'Error';
+            }
+        }
+    </script>
+
+</body>
+</html>
